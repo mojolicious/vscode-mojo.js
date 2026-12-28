@@ -2,14 +2,14 @@
   "name": "javascript-tmpl-support",
   "displayName": "mojo.js",
   "description": "VS Code support for mojo.js",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "publisher": "kraih",
   "repository": {
     "type": "git",
     "url": "https://github.com/mojolicious/vscode-mojo.js"
   },
   "engines": {
-    "vscode": "^1.5.0"
+    "vscode": "^1.75.0"
   },
   "license": "MIT",
   "categories": [
@@ -25,12 +25,19 @@
     "color": "#ffffff",
     "theme": "light"
   },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "contributes": {
     "grammars": [
       {
         "language": "tmpl",
         "scopeName": "text.html.tmpl",
-        "path": "./syntaxes/tmpl.json"
+        "path": "./syntaxes/tmpl.json",
+        "embeddedLanguages": {
+          "source.js": "javascript",
+          "source.css": "css"
+        }
       },
       {
         "injectTo": [
@@ -42,6 +49,17 @@
         ],
         "scopeName": "tmpl.literal",
         "path": "./syntaxes/tmpl-literal.json"
+      },
+      {
+        "injectTo": [
+          "source.js",
+          "source.js.jsx",
+          "source.jsx",
+          "source.ts",
+          "source.tsx"
+        ],
+        "scopeName": "tmpl.literal.content",
+        "path": "./syntaxes/tmpl-literal-content.json"
       },
       {
         "injectTo": [
@@ -70,9 +88,14 @@
     ],
     "snippets": [
       {
-        "language": "html",
+        "language": "tmpl",
         "path": "./snippets/snippets.json"
       }
     ]
+  },
+  "devDependencies": {
+    "tm-grammars": "^1.34.5",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   }
 }

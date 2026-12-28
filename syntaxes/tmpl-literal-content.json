@@ -1,0 +1,29 @@
+{
+  "name": "Embedded JavaScript Template Literal Content (mojo.js)",
+  "scopeName": "tmpl.literal.content",
+  "comment": "VS Code ignores the injections of included grammars, so template syntax has to be injected into literals separately. Lines also have to stop at the end of the literal.",
+  "injectionSelector": "L:text.html.tmpl - (meta.embedded.block.tmpl, meta.embedded.line.tmpl, comment.block.tmpl, meta.template.expression)",
+  "patterns": [
+    {
+      "match": "(?:^|(?<=[^\\\\]`))\\s*((%#)(?:[^`\\\\\\n]|\\\\.)*)",
+      "captures": {
+        "1": { "name": "comment.line.tmpl" },
+        "2": { "name": "punctuation.definition.comment.tmpl" }
+      }
+    },
+    {
+      "match": "(?:^|(?<=[^\\\\]`))\\s*(%(?!%)={0,2})((?:[^`\\\\\\n]|\\\\.)*)",
+      "captures": {
+        "1": { "name": "punctuation.section.embedded.begin.tmpl" },
+        "2": { "name": "meta.embedded.line.tmpl source.js", "patterns": [{ "include": "source.js" }] }
+      }
+    },
+    {
+      "match": "(?<=[^\\\\]`)\\s*(%%)",
+      "captures": { "1": { "name": "constant.character.escape.tmpl" } }
+    },
+    { "include": "text.html.tmpl#tags" },
+    { "include": "source.ts#template-substitution-element" },
+    { "include": "source.ts#string-character-escape" }
+  ]
+}

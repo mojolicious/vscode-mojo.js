@@ -1,266 +1,90 @@
 {
   "name": "Embedded JavaScript (mojo.js)",
   "scopeName": "text.html.tmpl",
-  "fileTypes": ["html.tmpl"],
+  "comment": "Follows the parser in @mojojs/template. Template syntax is injected, because it can appear anywhere: attributes, scripts, styles, even HTML comments.",
   "injections": {
-    "text.html.tmpl": {
+    "L:text.html.tmpl - (meta.embedded.block.tmpl, meta.embedded.line.tmpl, comment.block.tmpl)": {
       "patterns": [
-        {
-          "begin": "(^\\s*)(?=<%#(?![^%]*%>))",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.comment.leading.tmpl"
-            }
-          },
-          "end": "(?!\\G)(\\s*$\\n)?",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.comment.trailing.tmpl"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#comment"
-            }
-          ]
-        },
-        {
-          "begin": "(^\\s*)(?=<%%(?![^%]*%>))",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.replacement.leading.tmpl"
-            }
-          },
-          "end": "(?!\\G)(\\s*$\\n)?",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.replacement.trailing.tmpl"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#replacement"
-            }
-          ]
-        },
-        { "include": "#replacement" },
-        {
-          "begin": "(^\\s*)(?=<%(?![^%]*%>))",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.embedded.leading.tmpl"
-            }
-          },
-          "end": "(?!\\G)(\\s*$\\n)?",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.whitespace.embedded.trailing.tmpl"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#tags"
-            }
-          ]
-        },
-        {
-          "include": "#comment"
-        },
-        {
-          "include": "#lines"
-        },
-        {
-          "include": "#tags"
-        },
-        {
-          "include": "#blocks"
-        }
+        { "include": "#comment-line" },
+        { "include": "#line" },
+        { "include": "#tags" }
       ]
     }
   },
-  "patterns": [
-    {
-      "include": "text.html.basic"
-    }
-  ],
+  "patterns": [{ "include": "text.html.derivative" }],
   "repository": {
-    "comment": {
-      "patterns": [
-        {
-          "begin": "<%#",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.comment.begin.tmpl"
-            }
-          },
-          "end": "%>",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.comment.end.tmpl"
-            }
-          },
-          "name": "comment.block.tmpl"
-        }
-      ]
+    "comment-line": {
+      "match": "^\\s*((%#).*)$",
+      "captures": {
+        "1": { "name": "comment.line.tmpl" },
+        "2": { "name": "punctuation.definition.comment.tmpl" }
+      }
     },
-    "lines": {
-      "patterns": [
-        {
-          "begin": "(?<=\\s{2})(%#)",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.comment.indented.line.tmpl"
-            }
-          },
-          "end": "$",
-          "name": "comment.line.tmpl.indented"
-        },
-        {
-          "begin": "^(%#)",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.comment.line.tmpl"
-            }
-          },
-          "end": "$",
-          "name": "comment.line.tmpl"
-        },
-        {
-          "begin": "(?<=\\s{2})(%={,2})",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.indented.line.tmpl"
-            }
-          },
-          "contentName": "source.js",
-          "end": "$",
-          "name": "source.js.tmpl.indented",
-          "patterns": [
-            {
-              "include": "source.js"
-            }
-          ]
-        },
-        {
-          "begin": "^(%={,2})",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.line.tmpl"
-            }
-          },
-          "end": "$",
-          "name": "source.js.tmpl.line",
-          "patterns": [
-            {
-              "include": "source.js"
-            }
-          ]
-        }
-      ]
-    },
-    "replacement": {
-      "patterns": [
-        {
-          "begin": "<%%",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.begin.tmpl"
-            }
-          },
-          "contentName": "punctuation.whitespace.replacement.tmpl",
-          "end": "%>",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.end.tmpl"
-            },
-            "1": {
-              "name": "text.html.basic"
-            }
-          }
-        },
-        {
-          "match": "(%%)",
-          "captures": {
-            "0": {
-              "name": "punctuation.section.embedded.replacement.tmpl"
-            }
-          }
-        }
-      ]
+    "line": {
+      "comment": "JavaScript is matched inside a capture, so unbalanced code can never leak into the next line.",
+      "match": "^\\s*(%(?!%)={0,2})(.*)$",
+      "captures": {
+        "1": { "name": "punctuation.section.embedded.begin.tmpl" },
+        "2": { "name": "meta.embedded.line.tmpl source.js", "patterns": [{ "include": "source.js" }] }
+      }
     },
     "tags": {
+      "comment": "Everything that works the same in template files and template literals.",
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#replacements" },
+        { "include": "#tag" },
+        { "include": "#block" }
+      ]
+    },
+    "comment": {
+      "name": "comment.block.tmpl",
+      "begin": "<%#",
+      "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.tmpl" } },
+      "end": "%>",
+      "endCaptures": { "0": { "name": "punctuation.definition.comment.end.tmpl" } }
+    },
+    "replacements": {
       "patterns": [
         {
-          "begin": "<%(?!>)={,2}(?![^%]*=?%>)",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.begin.tmpl"
-            }
-          },
-          "contentName": "source.js",
-          "end": "=?%>",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.end.tmpl"
-            },
-            "1": {
-              "name": "source.js"
-            }
-          },
-          "name": "text.html.tmpl.block",
-          "patterns": [
-            {
-              "include": "source.js"
-            }
-          ]
+          "match": "^\\s*(%%)",
+          "captures": { "1": { "name": "constant.character.escape.tmpl" } }
         },
         {
-          "begin": "<%(?!>)={,2}",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.begin.tmpl"
-            }
-          },
-          "contentName": "source.js",
-          "end": "=?%>",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.end.tmpl"
-            },
-            "1": {
-              "name": "source.js"
-            }
-          },
-          "name": "text.html.tmpl.line",
-          "patterns": [
-            {
-              "include": "source.js"
-            }
-          ]
+          "name": "constant.character.escape.tmpl",
+          "match": "<%%|<\\{\\{/?\\w+(?:\\s*\\([^}]*\\))?\\}\\}>"
         }
       ]
     },
-    "blocks": {
+    "tag": {
+      "name": "meta.embedded.block.tmpl",
+      "begin": "<%={0,2}",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.tmpl" } },
+      "end": "=?%>",
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.tmpl" } },
       "patterns": [
         {
-          "begin": "<{",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.begin.tmpl"
-            }
-          },
-          "contentName": "punctuation.whitespace.replacement.tmpl",
-          "end": "}>",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.section.embedded.end.tmpl"
-            },
-            "1": {
-              "name": "text"
-            }
-          }
+          "comment": "All lines before the one with the closing tag, \"while\" discards any JavaScript constructs that are still open.",
+          "contentName": "source.js",
+          "begin": "(?!.*%>)",
+          "while": "^(?!.*%>)",
+          "patterns": [{ "include": "source.js" }]
+        },
+        {
+          "comment": "Code in front of the closing tag, matched inside a capture so comments, strings and regexes can never swallow it.",
+          "match": ".+?(?==?%>)",
+          "captures": { "0": { "name": "source.js", "patterns": [{ "include": "source.js" }] } }
         }
       ]
+    },
+    "block": {
+      "match": "(<\\{/?)(\\w+)(?:\\s*(\\([^}]*\\)))?(\\}>)",
+      "captures": {
+        "1": { "name": "punctuation.section.embedded.begin.tmpl" },
+        "2": { "name": "entity.name.function.tmpl" },
+        "3": { "name": "meta.embedded.line.tmpl source.js", "patterns": [{ "include": "source.js" }] },
+        "4": { "name": "punctuation.section.embedded.end.tmpl" }
+      }
     }
   }
 }

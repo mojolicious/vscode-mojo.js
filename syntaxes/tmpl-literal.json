@@ -1,43 +1,19 @@
 {
   "name": "Embedded JavaScript Template Literal (mojo.js)",
-  "fileTypes": ["js", "jsx", "ts", "tsx", "vue", "mjs", "cjs", "html", "tmpl"],
+  "scopeName": "tmpl.literal",
   "injectionSelector": "L:source -comment -string",
   "patterns": [
     {
       "name": "string.template.ts",
-      "begin": "\\b((?i)tmpl(?-i))\\s*(?=`)",
+      "begin": "\\b((?i)tmpl(?-i))\\s*(`)",
       "beginCaptures": {
-        "1": {
-          "name": "entity.name.function.tagged-template.ts"
-        }
+        "1": { "name": "entity.name.function.tagged-template.ts" },
+        "2": { "name": "punctuation.definition.string.template.begin.js" }
       },
-      "end": "(?<=`)",
-      "patterns": [
-        {
-          "include": "#embedded-tmpl"
-        }
-      ]
-    }
-  ],
-  "scopeName": "tmpl.literal",
-  "repository": {
-    "embedded-tmpl": {
-      "name": "string.template.ts",
-      "contentName": "meta.embedded.block.tmpl",
-      "begin": "`",
-      "beginCaptures": {
-        "0": { "name": "punctuation.definition.string.template.begin.js" }
-      },
+      "contentName": "meta.embedded.block.html text.html.tmpl",
       "end": "`",
-      "endCaptures": {
-        "0": { "name": "punctuation.definition.string.template.end.js" }
-      },
-      "patterns": [
-        { "include": "source.ts#template-substitution-element" },
-        { "include": "source.ts#string-character-escape" },
-        { "include": "text.html.tmpl" },
-        { "match": "." }
-      ]
+      "endCaptures": { "0": { "name": "punctuation.definition.string.template.end.js" } },
+      "patterns": [{ "include": "text.html.tmpl" }]
     }
-  }
+  ]
 }
